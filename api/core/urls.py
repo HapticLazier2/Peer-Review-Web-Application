@@ -10,4 +10,5 @@ urlpatterns = [
     path("courses/", assignments.course_list),
     path("assignments/", assignments.assignment_list),
     path("assignments/<int:pk>/", assignments.assignment_detail),
+    path("assignments/<int:pk>/assign-reviewers/", assignments.assign_reviewers_now),
 ]

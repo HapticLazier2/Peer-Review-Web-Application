@@ -1,4 +1,3 @@
-"""Assignment Controller: list and create assignments."""
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
@@ -8,7 +7,7 @@ from rest_framework.response import Response
 
 from core.models import Assignment, Course, Review
 from core.permissions import IsInstructor, is_course_instructor
-
+from core.services.reviewer_assignment import assign_if_due, assign_reviewers
 
 class AssignmentCreateSerializer(serializers.ModelSerializer):
     reviewers_per_submission = serializers.IntegerField(min_value=1, max_value=5)
@@ -58,6 +57,7 @@ def assignment_list(request):
 
     if user.is_instructor:
         assignments = Assignment.objects.filter(course__instructor=user).select_related("course")
+        assign_if_due(assignments)
         data = []
         for a in assignments:
             p = assignment_payload(a)
@@ -94,3 +94,12 @@ def assignment_detail(request, pk):
 def course_list(request):
     courses = Course.objects.filter(instructor=request.user)
     return Response([{"id": c.id, "code": c.code, "name": c.name} for c in courses])
+
+@api_view(["POST"])
+@permission_classes([IsInstructor])
+def assign_reviewers_now(request, pk):
+    a = get_object_or_404(Assignment, pk=pk)
+    if not is_course_instructor(request.user, a.course):
+        raise PermissionDenied("You do not teach this class.")
+    created = assign_reviewers(a)
+    return Response({"reviews_created": created})
