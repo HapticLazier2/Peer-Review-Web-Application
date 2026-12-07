@@ -103,3 +103,30 @@ def assign_reviewers_now(request, pk):
         raise PermissionDenied("You do not teach this class.")
     created = assign_reviewers(a)
     return Response({"reviews_created": created})
+
+@api_view(["GET"])
+@permission_classes([IsInstructor])
+def review_overview(request, pk):
+    a = get_object_or_404(Assignment.objects.select_related("course"), pk=pk)
+    if not is_course_instructor(request.user, a.course):
+        raise PermissionDenied("You do not teach this class.")
+    subs = []
+    for s in a.submissions.select_related("author").order_by("anon_id"):
+        subs.append({
+            "id": s.id,
+            "anon_id": s.anon_id,
+            "author": s.author.get_full_name() or s.author.username,
+            "reviews": [
+                {
+                    "id": r.id,
+                    "reviewer": r.reviewer.get_full_name() or r.reviewer.username,
+                    "status": r.status,
+                    "comment_count": r.comments.filter(parent__isnull=True).count(),
+                }
+                for r in s.reviews.select_related("reviewer")
+            ],
+        })
+    p = assignment_payload(a)
+    p["reviewers_assigned"] = a.reviewers_assigned
+    p["submissions"] = subs
+    return Response(p)

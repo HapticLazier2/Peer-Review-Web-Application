@@ -135,3 +135,8 @@ REST_FRAMEWORK = {
 # Login lockout (mis-user story: password guessing)
 LOGIN_MAX_ATTEMPTS = 5
 LOGIN_LOCKOUT_SECONDS = 15 * 60
+
+# Upload rules (mis-user story: harmful file upload)
+UPLOAD_ALLOWED_EXTENSIONS = [".py", ".js", ".java", ".c", ".txt"]
+UPLOAD_MAX_BYTES = 10 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = UPLOAD_MAX_BYTES + 1024 * 1024

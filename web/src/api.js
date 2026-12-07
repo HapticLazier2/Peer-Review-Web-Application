@@ -34,7 +34,29 @@ export async function api(method, url, body) {
   }
   const res = await fetch("/api" + url, opts);
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      // The server sent something that isn't JSON, usually a Django error page.
+      throw new ApiError(res.status, `Server error (${res.status}) on ${url}`);
+    }
+  }
   if (!res.ok) throw new ApiError(res.status, data);
   return data;
 }
+
+// Show dates like "Nov 14, 11:59 PM" in the viewer's own time zone.
+export function formatDate(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString(undefined, {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  });
+}
+
+export const STATUS_LABELS = {
+  not_started: "Not started",
+  in_progress: "In progress",
+  submitted: "Submitted",
+};
