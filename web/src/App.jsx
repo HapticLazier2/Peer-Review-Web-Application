@@ -5,6 +5,7 @@ import StudentDashboard from "./pages/StudentDashboard.jsx";
 import InstructorDashboard from "./pages/InstructorDashboard.jsx";
 import Upload from "./pages/Upload.jsx";
 import Review from "./pages/Review.jsx";
+import Feedback from "./pages/Feedback.jsx";
 
 // A tiny router: the part of the address after # picks the page.
 // "#/review/12" becomes ["review", "12"].
@@ -51,6 +52,9 @@ export default function App() {
       break;
     case "review":
       content = <Review reviewId={id} />;
+      break;
+    case "feedback":
+      content = <Feedback submissionId={id} />;
       break;
     default:
       content = isInstructor ? <InstructorDashboard /> : <StudentDashboard />;
