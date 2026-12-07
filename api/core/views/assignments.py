@@ -70,6 +70,7 @@ def assignment_list(request):
 
     # Students only see assignments for classes they are enrolled in.
     assignments = Assignment.objects.filter(course__students=user).select_related("course")
+    assign_if_due(assignments)
     data = []
     for a in assignments:
         p = assignment_payload(a)
