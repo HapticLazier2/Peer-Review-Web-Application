@@ -66,7 +66,7 @@ textarea { min-height: 70px; resize: vertical; margin-bottom: 8px; }
 .reply-box { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
 .reply-box input { margin: 0; padding: 5px 8px; font-size: 12px; }
 
-/* --- step 5: feedback page --- */
+/* --- feedback page --- */
 .ln.hl2 { background: #d7ecff; }
 .ln.hl3 { background: #d9f2df; }
 .key { font-size: 12px; color: #555; display: flex; gap: 12px; margin-top: 8px; }
@@ -76,3 +76,20 @@ textarea { min-height: 70px; resize: vertical; margin-bottom: 8px; }
 
 /* Keep the comments panel in view while scrolling through long files. */
 .split .right { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+
+/* --- instructor pages --- */
+.form { max-width: 760px; }
+.section { font-weight: bold; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin: 22px 0 6px; }
+.label { font-weight: bold; font-size: 13px; margin-top: 10px; }
+.radios { display: flex; gap: 18px; }
+.radio { display: flex; align-items: center; gap: 6px; font-weight: normal; }
+.radio input { width: auto; margin: 0; }
+.two { display: flex; gap: 20px; }
+.two label { flex: 1; }
+.inline { display: flex; align-items: center; gap: 10px; }
+.inline select { width: 80px; margin: 0; }
+tr.grp td { background: #f3f3f3; font-weight: bold; }
+tr.sel-row td { background: #fffbe0; }
+td.indent { padding-left: 24px; }
+.preview { background: #fafafa; }
+.preview .split .right { position: static; max-height: none; }

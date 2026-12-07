@@ -6,6 +6,8 @@ import InstructorDashboard from "./pages/InstructorDashboard.jsx";
 import Upload from "./pages/Upload.jsx";
 import Review from "./pages/Review.jsx";
 import Feedback from "./pages/Feedback.jsx";
+import CreateAssignment from "./pages/CreateAssignment.jsx";
+import Overview from "./pages/Overview.jsx";
 
 // A tiny router: the part of the address after # picks the page.
 // "#/review/12" becomes ["review", "12"].
@@ -56,9 +58,18 @@ export default function App() {
     case "feedback":
       content = <Feedback submissionId={id} />;
       break;
+    case "new":
+      content = isInstructor ? <CreateAssignment /> : null;
+      break;
+    case "overview":
+      content = isInstructor ? <Overview assignmentId={id} /> : null;
+      break;
     default:
       content = isInstructor ? <InstructorDashboard /> : <StudentDashboard />;
   }
+
+  // Instructor-only addresses show the dashboard to students. The server also refuses them.
+  if (content === null) content = <StudentDashboard />;
 
   return (
     <div className="app">
