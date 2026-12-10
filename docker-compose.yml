@@ -1,0 +1,50 @@
+# Runs PeerProof locally: PostgreSQL, the Django API and the React front end.
+#   copy .env.example .env      (then edit the values)
+#   docker compose up --build
+# Then open http://localhost:5173
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: peerproof
+      POSTGRES_USER: peerproof
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peerproof -d peerproof"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: peerproof
+      POSTGRES_USER: peerproof
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-peerproof-demo}
+      PEERPROOF_UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  uploads:
